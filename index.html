@@ -52,6 +52,15 @@
       --green: #22c55e; --yellow: #facc15;
       --text-main: #fdf7ef; --text-sub: #c2a88a; --text-dim: #ab9378; --text-soft: #ecd8c0;
       --receipt: #ea7a12; --receipt-title: #b45309;
+      --ad-slot-h: 60px;
+      --ad-bar-h: calc(var(--ad-slot-h) + 8px + env(safe-area-inset-bottom, 0px));
+      --pre-ring-base: rgba(245, 158, 11, 0.3);
+      --pre-ring-top: #fbbf24;
+      --pre-badge-a: #f59e0b;
+      --pre-badge-b: #b45309;
+      --pre-badge-shadow: rgba(120, 53, 15, 0.5);
+      --pre-bar-a: #f59e0b;
+      --pre-bar-b: #f97316;
     }
 
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
@@ -297,11 +306,143 @@
     .cash-result.pending { color: #7a6656; font-weight: 700; }
     .cash-result.short { color: #dc2626; }
     .close-modal-btn { width: 100%; margin-top: 12px; background: #2b1d14; color: #fff; border: none; padding: 11px; border-radius: 12px; font-weight: 800; cursor: pointer; }
+
+    /* 主畫面漸顯與起始預載畫面（與猛猛筆一致） */
+    .app-reveal {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .app-reveal.is-ready { opacity: 1; transform: translateY(0); }
+    @keyframes preloaderSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .app-preloader {
+      position: fixed; inset: 0; z-index: 80;
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px 16px calc(var(--ad-bar-h) + 16px);
+      background: rgba(2, 6, 23, 0.95);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      transition: opacity 0.5s ease;
+    }
+    .app-preloader.is-closing { opacity: 0; pointer-events: none; }
+    .preloader-card {
+      width: 100%; max-width: 384px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      border-radius: 24px; padding: 24px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+      text-align: center; display: flex; flex-direction: column; gap: 20px;
+    }
+    .preloader-icon-wrap {
+      position: relative; margin: 0 auto; width: 80px; height: 80px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .preloader-ring {
+      position: absolute; inset: 0; border-radius: 9999px;
+      border: 2px solid var(--pre-ring-base);
+      border-top-color: var(--pre-ring-top);
+      border-right-color: #34d399;
+      animation: preloaderSpin 2.6s linear infinite;
+    }
+    .preloader-badge {
+      width: 56px; height: 56px; border-radius: 16px;
+      background: linear-gradient(135deg, var(--pre-badge-a), var(--pre-badge-b));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; line-height: 1; color: #ffffff;
+      box-shadow: 0 10px 15px -3px var(--pre-badge-shadow);
+    }
+    .preloader-head { display: flex; flex-direction: column; gap: 4px; }
+    .preloader-title { margin: 0; font-size: 18px; line-height: 1.55; font-weight: 800; color: #ffffff; letter-spacing: -0.02em; }
+    .preloader-status { margin: 0; font-size: 12px; line-height: 1.45; color: #94a3b8; }
+    .preloader-progress-wrap { display: flex; flex-direction: column; gap: 8px; }
+    .preloader-track { width: 100%; height: 8px; background: #1e293b; border-radius: 9999px; overflow: hidden; }
+    .preloader-bar {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--pre-bar-a), var(--pre-bar-b), #34d399);
+      border-radius: 9999px; transition: width 0.3s ease;
+    }
+    .preloader-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; color: #94a3b8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .preloader-start-btn {
+      width: 100%; padding: 14px 20px; border: none; border-radius: 16px;
+      font-size: 14px; font-weight: 700; color: #020617;
+      background: linear-gradient(90deg, #34d399, #2dd4bf, #22d3ee);
+      box-shadow: 0 10px 15px -3px rgba(6, 78, 59, 0.4);
+      cursor: pointer; transition: filter 0.18s ease, transform 0.18s ease;
+    }
+    .preloader-start-btn:hover { filter: brightness(1.1); }
+    .preloader-start-btn:active { transform: scale(0.98); }
+
+    /* 起始畫面底部固定橫幅廣告（468x60）：點擊「開始使用」進入模擬器後同步關閉移除 */
+    #ad-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; height: var(--ad-bar-h);
+      padding: 4px 0 calc(4px + env(safe-area-inset-bottom, 0px));
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(2, 6, 23, 0.96);
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      overflow: hidden; z-index: 90; touch-action: auto;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    #ad-bar.is-closing { opacity: 0; transform: translateY(100%); pointer-events: none; }
+    #ad-slot {
+      width: 468px; height: 60px; flex: 0 0 auto;
+      display: flex; align-items: center; justify-content: center;
+      transform-origin: center center;
+    }
+    #ad-slot iframe { display: block; border: 0; }
+
+    /* 偵測到廣告遮蔽器：蓋住整個畫面並停用遊戲（ID 與 class 避開 ad / block 字樣） */
+    .guard-overlay {
+      position: fixed; inset: 0; z-index: 120;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; padding: 24px; text-align: center;
+      background: radial-gradient(circle at 50% 18%, var(--body-a) 0%, var(--body-b) 100%);
+    }
+    .guard-overlay[hidden] { display: none !important; }
+    .guard-overlay h1 { margin: 0 0 4px; font-size: clamp(26px, 7vw, 38px); font-weight: 900; color: var(--yellow); text-wrap: balance; }
+    .guard-overlay p { margin: 0; font-size: 16px; font-weight: 700; color: var(--text-main); }
+    .guard-overlay small { max-width: 360px; font-size: 13px; line-height: 1.6; color: var(--text-sub); }
+    .guard-btn {
+      margin-top: 12px; min-height: 44px; padding: 12px 28px; border: none; border-radius: 14px;
+      background: var(--yellow); color: #0f172a; font-size: 16px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .guard-btn:active { transform: scale(0.97); }
   </style>
 </head>
 <body>
 
-<div class="app-shell">
+<!-- 全資源預載與「開始使用」起始畫面（底部廣告於點擊進入後同步關閉） -->
+<div id="app-preloader" class="app-preloader" role="dialog" aria-modal="true" aria-labelledby="preloader-title">
+  <div class="preloader-card">
+    <div class="preloader-icon-wrap" aria-hidden="true">
+      <div class="preloader-ring"></div>
+      <div class="preloader-badge">🍗</div>
+    </div>
+    <div class="preloader-head">
+      <h1 id="preloader-title" class="preloader-title">夜市炸雞排模擬器</h1>
+      <p id="preloader-status" class="preloader-status">正在載入字型、音效與 3D 炸物攤...</p>
+    </div>
+    <div id="preloader-progress-wrap" class="preloader-progress-wrap">
+      <div class="preloader-track">
+        <div id="preloader-bar" class="preloader-bar"></div>
+      </div>
+      <div class="preloader-meta">
+        <span id="preloader-step-label">初始化中...</span>
+        <span id="preloader-percent">0%</span>
+      </div>
+    </div>
+    <button id="btn-start-app" type="button" class="preloader-start-btn" disabled hidden>開始使用 →</button>
+  </div>
+</div>
+
+<div class="app-shell app-reveal" inert>
   <div class="top-header">
     <div class="brand-title">
       <span class="serif">Build your</span>
@@ -403,6 +544,14 @@
       <button class="close-modal-btn" type="button" onclick="closeCheckoutModal()">繼續調整</button>
     </div>
   </div>
+</div>
+
+<!-- 偵測到廣告遮蔽器：蓋住整個畫面並停止遊戲（ID 與 class 避開 ad / block 字樣，防止被擋廣告外掛直接隱藏） -->
+<div id="guard-overlay" class="guard-overlay" role="alertdialog" aria-modal="true" aria-labelledby="guard-title" aria-describedby="guard-desc" hidden>
+  <h1 id="guard-title">請關閉廣告遮蔽器</h1>
+  <p id="guard-desc">夜市炸雞排模擬器需要關閉擋廣告功能才能遊玩</p>
+  <small>請將本站加入白名單，或關閉擋廣告外掛／瀏覽器內建防護後重新載入</small>
+  <button type="button" class="guard-btn" id="guard-reload-btn">我已關閉，重新載入</button>
 </div>
 
 <script>
@@ -2170,13 +2319,157 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeCheckoutModal();
 });
 
-window.onload = function () {
-  try {
-    state.soundOn = localStorage.getItem('chicken-sound') !== '0';
-  } catch (e) {}
-  buildUI();
-  updateSoundButton();
-  updateUI();
+// 起始畫面底部橫幅廣告縮放、擋廣告四層偵測與進入模擬器流程
+let guardTriggered = false;
+let adDismissed = false;
+let adGuardTimer = null;
+let adGuardBait = null;
+
+function setupAdBarLayout() {
+  const AD_W = 468;
+  const AD_H = 60;
+  const fitAdBar = () => {
+    if (adDismissed) return;
+    const adSlot = document.getElementById('ad-slot');
+    if (!adSlot) return;
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    const scale = Math.min(1, vw / AD_W);
+    adSlot.style.transform = scale < 1 ? `scale(${scale})` : '';
+    document.documentElement.style.setProperty('--ad-slot-h', `${Math.ceil(AD_H * scale)}px`);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fitAdBar, { once: true });
+  else fitAdBar();
+  window.addEventListener('resize', fitAdBar);
+  return fitAdBar;
+}
+
+const fitAdBar = setupAdBarLayout();
+
+function dismissEntryAd(immediate) {
+  if (adDismissed) return;
+  adDismissed = true;
+  window.removeEventListener('resize', fitAdBar);
+  if (adGuardTimer) { clearInterval(adGuardTimer); adGuardTimer = null; }
+  if (adGuardBait) { adGuardBait.remove(); adGuardBait = null; }
+  const adBar = document.getElementById('ad-bar');
+  if (!adBar) return;
+  if (immediate) {
+    adBar.remove();
+    return;
+  }
+  adBar.classList.add('is-closing');
+  setTimeout(() => {
+    if (adBar.parentNode) adBar.remove();
+  }, 520);
+}
+
+function setupAdBlockGuard() {
+  const overlay = document.getElementById('guard-overlay');
+  if (!overlay) return;
+  const isLocalDev = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname);
+  if (isLocalDev) return;
+
+  const reloadBtn = document.getElementById('guard-reload-btn');
+  if (reloadBtn) reloadBtn.addEventListener('click', () => location.reload());
+
+  const activateBlock = () => {
+    if (guardTriggered || adDismissed) return;
+    guardTriggered = true;
+    if (adGuardTimer) { clearInterval(adGuardTimer); adGuardTimer = null; }
+    overlay.hidden = false;
+    const preloader = document.getElementById('app-preloader');
+    if (preloader) { preloader.inert = true; preloader.style.display = 'none'; }
+    const shell = document.querySelector('.app-shell');
+    if (shell) { shell.inert = true; shell.style.display = 'none'; }
+    if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
+    if (reloadBtn) reloadBtn.focus();
+  };
+
+  const confirmOnlineThenBlock = () => {
+    if (guardTriggered || adDismissed || navigator.onLine === false) return;
+    if (!window.fetch) { activateBlock(); return; }
+    fetch(`${location.pathname}?ping=${Date.now()}`, { method: 'HEAD', cache: 'no-store' })
+      .then(r => { if ((r.ok || r.status > 0) && navigator.onLine !== false) activateBlock(); })
+      .catch(() => {});
+  };
+
+  window.addEventListener('error', e => {
+    const t = e && e.target;
+    if (t && t.tagName === 'SCRIPT' && /bauval\.org/i.test(t.src || '')) confirmOnlineThenBlock();
+  }, true);
+
+  const ensureBait = () => {
+    if (adGuardBait || !document.body) return;
+    adGuardBait = document.createElement('div');
+    adGuardBait.className = 'adsbox ad-banner ad-placement pub_300x250 textads banner-ads';
+    adGuardBait.setAttribute('aria-hidden', 'true');
+    adGuardBait.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:300px;height:250px;pointer-events:none;';
+    adGuardBait.innerHTML = '&nbsp;';
+    document.body.appendChild(adGuardBait);
+  };
+
+  const isHiddenByFilter = (el, minSize) => {
+    if (!el || !document.body.contains(el)) return true;
+    const cs = window.getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.1) return true;
+    return el.offsetHeight < minSize || el.getBoundingClientRect().height < minSize;
+  };
+
+  const checkDomFilters = () => {
+    if (guardTriggered || adDismissed) return;
+    ensureBait();
+    if (adGuardBait && isHiddenByFilter(adGuardBait, 10)) { activateBlock(); return; }
+    const adBar = document.getElementById('ad-bar');
+    const adSlot = document.getElementById('ad-slot');
+    if (isHiddenByFilter(adBar, 10) || isHiddenByFilter(adSlot, 10)) { activateBlock(); return; }
+    const iframes = adSlot.querySelectorAll('iframe');
+    for (let i = 0; i < iframes.length; i++) {
+      const ifr = iframes[i];
+      if (Number(ifr.getAttribute('width')) >= 100 && Number(ifr.getAttribute('height')) >= 30) {
+        if (ifr.style.display !== 'none' && isHiddenByFilter(ifr, 10)) { activateBlock(); return; }
+      }
+    }
+  };
+
+  const probeAdNetwork = () => {
+    if (guardTriggered || adDismissed || !window.fetch || navigator.onLine === false) return;
+    fetch(`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?_=${Date.now()}`, {
+      mode: 'no-cors', cache: 'no-store'
+    }).catch(() => confirmOnlineThenBlock());
+  };
+
+  const startChecks = () => {
+    if (adDismissed) return;
+    ensureBait();
+    setTimeout(checkDomFilters, 150);
+    setTimeout(checkDomFilters, 800);
+    adGuardTimer = setInterval(checkDomFilters, 2500);
+    probeAdNetwork();
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startChecks, { once: true });
+  else startChecks();
+}
+
+setupAdBlockGuard();
+
+function setPreloaderProgress(percent, stepText) {
+  const bar = document.getElementById('preloader-bar');
+  const pct = document.getElementById('preloader-percent');
+  const lbl = document.getElementById('preloader-step-label');
+  if (bar) bar.style.width = `${percent}%`;
+  if (pct) pct.textContent = `${percent}%`;
+  if (lbl) lbl.textContent = stepText;
+}
+
+async function initApp() {
+  fitAdBar();
+  if (guardTriggered) return;
+
+  const preloader = document.getElementById('app-preloader');
+  const statusEl = document.getElementById('preloader-status');
+  const btnStart = document.getElementById('btn-start-app');
+  const shell = document.querySelector('.app-shell');
 
   const start3D = () => {
     if (sceneView) return;
@@ -2190,12 +2483,104 @@ window.onload = function () {
       show3DError();
     }
   };
-  if (window.THREE && window.OrbitControls) start3D();
-  else {
-    window.addEventListener('three-ready', start3D, { once: true });
-    setTimeout(() => { if (!sceneView) show3DError(); }, 10000);
+
+  try {
+    setPreloaderProgress(20, '載入字型與點餐菜單...');
+    try {
+      state.soundOn = localStorage.getItem('chicken-sound') !== '0';
+    } catch (e) {}
+    buildUI();
+    updateSoundButton();
+    updateUI();
+
+    if (document.fonts && document.fonts.ready) {
+      await Promise.race([
+        document.fonts.ready,
+        new Promise(resolve => setTimeout(resolve, 1500))
+      ]);
+    }
+
+    setPreloaderProgress(60, '載入 3D 引擎與雞排炸物模型...');
+    if (!(window.THREE && window.OrbitControls)) {
+      window.addEventListener('three-ready', start3D, { once: true });
+      setTimeout(() => { if (!sceneView) show3DError(); }, 10000);
+      await Promise.race([
+        new Promise(resolve => window.addEventListener('three-ready', resolve, { once: true })),
+        new Promise(resolve => setTimeout(resolve, 2500))
+      ]);
+    }
+
+    setPreloaderProgress(88, '建構 3D 互動舞台與點餐音效...');
+    if (window.THREE && window.OrbitControls) start3D();
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+    if (guardTriggered) return;
+    setPreloaderProgress(100, '所有資源就緒！');
+    if (statusEl) statusEl.textContent = '資源與點餐音效已準備完成，點擊下方開始';
+
+    if (btnStart) {
+      btnStart.hidden = false;
+      btnStart.disabled = false;
+      btnStart.focus();
+      btnStart.addEventListener('click', () => {
+        if (guardTriggered) return;
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        } catch (e) {}
+        playTone(660, 'sine', 0.08);
+
+        if (shell) {
+          shell.inert = false;
+          shell.classList.add('is-ready');
+        }
+        window.dispatchEvent(new Event('resize'));
+
+        dismissEntryAd(false);
+        if (preloader) {
+          preloader.classList.add('is-closing');
+          setTimeout(() => {
+            if (preloader.parentNode) preloader.remove();
+          }, 520);
+        }
+      }, { once: true });
+    }
+  } catch (err) {
+    console.error(err);
+    if (window.THREE && window.OrbitControls) start3D();
+    dismissEntryAd(true);
+    if (preloader) preloader.remove();
+    if (shell) {
+      shell.inert = false;
+      shell.classList.add('is-ready');
+    }
   }
-};
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp, { once: true });
+} else {
+  initApp();
+}
 </script>
+
+<!-- 起始畫面底部固定橫幅廣告（468x60）：點擊「開始使用」後與預載畫面同步關閉移除 -->
+<div id="ad-bar">
+  <div id="ad-slot">
+    <script>
+      atOptions = {
+        'key': '4b204b7ea64343ec8ec1b3b6cd79e514',
+        'format': 'iframe',
+        'height': 60,
+        'width': 468,
+        'params': {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bauval.org/22/4b204b7ea64343ec8ec1b3b6cd79e514"></script>
+  </div>
+</div>
 </body>
 </html>
